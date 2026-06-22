@@ -87,6 +87,12 @@ action = "SpawnNewInstance"
 key = "Return"
 mods = "Control"
 
+# Kitty control code for Claude Code newline support
+[[keyboard.bindings]]
+chars = "\u001B[13;2u"
+key = "Return"
+mods = "Shift"
+
 [[keyboard.bindings]]
 action = "IncreaseFontSize"
 key = "Equals"
