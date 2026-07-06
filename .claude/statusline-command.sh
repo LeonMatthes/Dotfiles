@@ -47,6 +47,48 @@ make_bar() {
     printf "${color}%s${RESET}" "$bar"
 }
 
+# Render a relative rate-limit bar: full = on pace, empty = 0 tokens left, ▲ = ahead of pace
+make_relative_bar() {
+    local used_pct="$1"   # integer 0-100: % of limit consumed
+    local elapsed_pct="$2" # integer 0-100: % of window elapsed
+    local width=8
+
+    local remaining=$(( 100 - used_pct ))
+    local remaining_at_pace=$(( 100 - elapsed_pct ))
+
+    local ahead=0
+    local fill_pct
+    if [ "$remaining_at_pace" -le 0 ]; then
+        fill_pct=$remaining
+    elif [ "$remaining" -gt "$remaining_at_pace" ]; then
+        ahead=1
+        fill_pct=100
+    else
+        fill_pct=$(( remaining * 100 / remaining_at_pace ))
+    fi
+
+    local color
+    if [ "$fill_pct" -gt 50 ]; then color="$GREEN"
+    elif [ "$fill_pct" -gt 25 ]; then color="$YELLOW"
+    else color="$RED"
+    fi
+
+    local filled=$(( (fill_pct * width + 50) / 100 ))
+    [ "$filled" -gt "$width" ] && filled=$width
+    [ "$filled" -lt 0 ] && filled=0
+    local empty=$(( width - filled ))
+
+    local bar=""
+    if [ "$ahead" -eq 1 ] && [ "$filled" -gt 0 ]; then
+        for ((i=0; i<filled-1; i++)); do bar+="▰"; done
+        bar+="▲"
+    else
+        for ((i=0; i<filled; i++)); do bar+="▰"; done
+        for ((i=0; i<empty; i++)); do bar+="▱"; done
+    fi
+    printf "${color}%s${RESET}" "$bar"
+}
+
 parts=()
 
 # Directory segment
@@ -84,11 +126,15 @@ if [ -n "$five_hour" ]; then
         limits=$(make_stale_bar)
     else
         rounded_5h=$(printf "%.0f" "$five_hour")
-        if [ "$rounded_5h" -ge 80 ]; then lcolor="$RED"
-        elif [ "$rounded_5h" -ge 50 ]; then lcolor="$YELLOW"
-        else lcolor="$GREEN"
+        elapsed_5h=0
+        if [ -n "$five_hour_resets" ]; then
+            remaining_sec=$(( five_hour_resets - now ))
+            [ "$remaining_sec" -lt 0 ] && remaining_sec=0
+            elapsed_5h=$(( (18000 - remaining_sec) * 100 / 18000 ))
+            [ "$elapsed_5h" -lt 0 ] && elapsed_5h=0
+            [ "$elapsed_5h" -gt 100 ] && elapsed_5h=100
         fi
-        bar_5h=$(make_bar "$rounded_5h" "$lcolor")
+        bar_5h=$(make_relative_bar "$rounded_5h" "$elapsed_5h")
         time_str=""
         if [ -n "$five_hour_resets" ]; then
             time_str=" $(printf "${DIM}(${RESET}")$(date -d "@$five_hour_resets" +"%H:%M")$(printf "${DIM})${RESET}")"
@@ -101,11 +147,15 @@ if [ -n "$seven_day" ]; then
         week_str=$(make_stale_bar)
     else
         rounded_7d=$(printf "%.0f" "$seven_day")
-        if [ "$rounded_7d" -ge 80 ]; then wcolor="$RED"
-        elif [ "$rounded_7d" -ge 50 ]; then wcolor="$YELLOW"
-        else wcolor="$GREEN"
+        elapsed_7d=0
+        if [ -n "$seven_day_resets" ]; then
+            remaining_sec=$(( seven_day_resets - now ))
+            [ "$remaining_sec" -lt 0 ] && remaining_sec=0
+            elapsed_7d=$(( (604800 - remaining_sec) * 100 / 604800 ))
+            [ "$elapsed_7d" -lt 0 ] && elapsed_7d=0
+            [ "$elapsed_7d" -gt 100 ] && elapsed_7d=100
         fi
-        bar_7d=$(make_bar "$rounded_7d" "$wcolor")
+        bar_7d=$(make_relative_bar "$rounded_7d" "$elapsed_7d")
         date_str=""
         if [ -n "$seven_day_resets" ]; then
             date_str=" $(printf "${DIM}(${RESET}")$(date -d "@$seven_day_resets" +"%-d.%m.")$(printf "${DIM})${RESET}")"
