@@ -1,0 +1,4 @@
+[directory]
+truncate_to_repo = false
+repo_root_style = 'bold cyan'
+before_repo_root_style = 'cyan'
