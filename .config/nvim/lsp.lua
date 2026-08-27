@@ -36,7 +36,7 @@ vim.lsp.handlers['window/showMessage'] = function(_, result, ctx)
     vim.log.levels.INFO,
     vim.log.levels.DEBUG,
   })[result.type]
-  vim.notify({ result.message }, lvl, {
+  vim.notify(result.message, lvl, {
     title = 'LSP | ' .. client.name,
     timeout = 10000,
     keep = function()
