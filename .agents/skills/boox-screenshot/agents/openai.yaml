@@ -1,0 +1,4 @@
+interface:
+  display_name: "BOOX Screenshot"
+  short_description: "Capture a screenshot from your BOOX screen"
+  default_prompt: "Use $boox-screenshot to look at what is on my BOOX screen."
