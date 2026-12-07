@@ -51,23 +51,23 @@ too much. A one-line helper is usually clearer left inline.
 Give a function only the data it needs — pass the one field, not the whole
 struct it came from — so it can't poke at things it shouldn't.
 
-### Don't write comments — report where you wanted one
-Don't add comments without explicit approval. Where you wanted one, leave the
-code bare and say so in your reply: name the spot and what you want to explain.
-Those spots are exactly what the code can't tell you, and they often deserve a
-decision rather than a guess.
-Write the comment only when asked.
+### Comments explain the "Why"
 
-Existing comments stay. Shorten them by **deleting sentences, not rewording them**:
-keep the one or two carrying the reason, drop the background and the
-restatements. Never carry a long comment over word-for-word when refactoring.
+Don't add comments that explain *what* is happening!
+If you think the code needs an explanation for what it is doing, then the
+code wants to be a named function instead.
 
-A comment that narrates *what* the next lines do means the code wants to be a
-named function instead. Comments should only ever explain the *why*.
+Comments should only ever explain *why* something is happening.
+Always add a short comment to explain the *why* when a piece of code is dealing
+with special rules or behavior that we cannot expect a normal junior developer to
+know about.
+For example: Add explanatory comments to explain workarounds for platform-specific
+behavior, or for calls that must happen in a specific order to avoid race conditions
+or other sensitive behavior.
 
-Doc comments on public API are exempt from this rule and you can write
-them directly, but only if the API is truly public to the library, not just
-internally public.
+Doc comments on public API are exempt from this rule. Doc comments should explain
+what calling this function achieves. That should focus on the observable effects
+for the caller.
 
 ## Don't repeat yourself
 
@@ -106,3 +106,13 @@ If only the data changes, iterate over the data points and call asserts in the l
 This makes it far easier to change tests later without having to apply the same modifications multiple times.
 Again, this is the normal "Don't repeat yourself" principle.
 It applies to tests just the same as to other code.
+
+Before adding a test, identify the behavior or failure it would cover that existing tests do not.
+Prefer extending an existing test to cover the behavior, if it fits with the existing test case.
+For refactors and optimizations, use the existing suite to check preserved behavior and add
+coverage only for new risks or requirements.
+Never add tests that lock in internal structure or call order.
+Only test what is an approved requirement by the user.
+
+When making a plan to write code, always include which tests you plan to add, remove, or modify.
+When writing code, always list the tests you added, removed, or modified.
